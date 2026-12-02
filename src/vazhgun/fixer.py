@@ -1,6 +1,8 @@
 """Write a fixed copy of a .docx: only <w:t> text, w:bidi and w:bidiVisual are touched, everything else is copied byte for byte."""
 from __future__ import annotations
 
+import io
+from pathlib import Path
 import re
 import zipfile
 from typing import Dict, List, Optional, Tuple
@@ -118,7 +120,7 @@ def fix_docx(src: str, dst: str, chains: Optional[str] = None, strip_controls: b
     chain_paras = {p.idx for p in doc.paragraphs
                    if (p.bidi or p.idx in want_bidi) and (p.idx in ctrl_paras or not any(c in uba.EXPLICIT for c in p.text))} if chains else set()
     stats = {"bidi": 0, "table": 0, "signs": 0, "chains": 0, "controls": 0}
-    zin = zipfile.ZipFile(src)
+    zin = zipfile.ZipFile(io.BytesIO(Path(src).read_bytes()))  # in memory: no handle left open (Windows locks open files)
     xml = zin.read("word/document.xml").decode("utf-8")
     spans = paragraph_spans(xml)
     if len(spans) != len(doc.paragraphs):

@@ -6,6 +6,8 @@ data binding) is counted in ``Document.unsupported`` so tools can say so honestl
 """
 from __future__ import annotations
 
+import io
+from pathlib import Path
 import re
 import zipfile
 from dataclasses import dataclass, field
@@ -324,7 +326,7 @@ def _section_from(sp: ET.Element, idx: int, z, rels) -> Section:
 
 
 def read_docx(path: str) -> Document:
-    z = zipfile.ZipFile(path)
+    z = zipfile.ZipFile(io.BytesIO(Path(path).read_bytes()))  # in memory: no handle left open (Windows locks open files)
     if "word/document.xml" not in z.namelist():
         raise ValueError("not a Word document: word/document.xml is missing")
     root = ET.fromstring(z.read("word/document.xml"))
