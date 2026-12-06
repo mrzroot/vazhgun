@@ -51,6 +51,7 @@ def _fribidi():
 
 def test_levels_match_fribidi_including_brackets():
     lib = _fribidi()
+    lib.fribidi_get_par_embedding_levels_ex.restype = ctypes.c_int8  # FriBidiLevel; the default int return reads garbage high bytes
 
     def levels(s, rtl):
         """Embedding level of every character of *s* according to FriBidi."""
